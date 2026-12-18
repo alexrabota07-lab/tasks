@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Математика и Физика</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 50px auto; text-align: center; }
+        .task { margin-bottom: 30px; padding: 20px; border: 2px solid #ddd; border-radius: 10px; transition: 0.3s; }
+        input { padding: 10px; font-size: 1.2rem; width: 100px; text-align: center; }
+        button { padding: 10px 20px; font-size: 1rem; cursor: pointer; margin-left: 10px; }
+        
+        /* Индикация */
+        .correct { background-color: #d4edda; border-color: #28a745; }
+        .wrong { background-color: #f8d7da; border-color: #dc3545; }
+        
+        .lamp { 
+            display: inline-block; width: 30px; height: 30px; 
+            border-radius: 50%; background: #ccc; margin-left: 15px; 
+            vertical-align: middle; box-shadow: inset 0 0 5px rgba(0,0,0,0.3);
+        }
+        .lamp.green { background: #28a745; box-shadow: 0 0 15px #28a745; }
+        .lamp.red { background: #dc3545; box-shadow: 0 0 15px #dc3545; }
+    </style>
+</head>
+<body>
+    <h1>Решай задачи!</h1>
+    
+    <!-- Задача 1 -->
+    <div class="task" id="task1">
+        <p>Сколько будет 5 × 7?</p>
+        <input type="number" id="ans1">
+        <button onclick="check(1, 35)">Проверить</button>
+        <span class="lamp" id="lamp1"></span>
+    </div>
+
+    <!-- Задача 2 -->
+    <div class="task" id="task2">
+        <p>Формула скорости: S = ? (путь, t - время)</p>
+        <input type="text" id="ans2" placeholder="S/t или v">
+        <button onclick="checkText(2, ['v', 's/t', 'д/т'])">Проверить</button>
+        <span class="lamp" id="lamp2"></span>
+    </div>
+
+<script>
+    // Проверка числовых ответов
+    function check(id, correctAnswer) {
+        const input = document.getElementById(`ans${id}`);
+        const task = document.getElementById(`task${id}`);
+        const lamp = document.getElementById(`lamp${id}`);
+        
+        if (parseFloat(input.value) === correctAnswer) {
+            task.className = 'task correct';
+            lamp.className = 'lamp green';
+        } else {
+            task.className = 'task wrong';
+            lamp.className = 'lamp red';
+        }
+    }
+
+    // Проверка текстовых ответов (регистронезависимо)
+    function checkText(id, variants) {
+        const val = document.getElementById(`ans${id}`).value.trim().toLowerCase();
+        const task = document.getElementById(`task${id}`);
+        const lamp = document.getElementById(`lamp${id}`);
+        
+        if (variants.includes(val)) {
+            task.className = 'task correct';
+            lamp.className = 'lamp green';
+        } else {
+            task.className = 'task wrong';
+            lamp.className = 'lamp red';
+        }
+    }
+</script>
+</body>
+</html>
