@@ -84,7 +84,7 @@ function route(){const h=location.hash.slice(2).split('/'),A=$('#app');
  const s=D.students.find(x=>x.id===h[1]);
  if(h[0]==='s'&&s){if(h[2]==='l'){const l=s.lessons.find(x=>x.id===h[3]);if(l)return lesson(A,s,l)}
   return A.innerHTML=head('#/')+`<h1>Студент ${esc(s.name)}</h1><div class="menu">${s.lessons.map(l=>`<a class="big" href="#/s/${s.id}/l/${l.id}">${esc(l.title)}</a>`).join('')||'<p>Занятий пока нет.</p>'}</div>`;}
- A.innerHTML=head()+`<h1>∑ Математика ∫</h1><div class="menu"><a class="big" href="#/teacher">👩‍🏫 Для преподавателя</a>${D.students.map(s=>`<a class="big" href="#/s/${s.id}">🎓 Студент ${esc(s.name)}</a>`).join('')}</div>`}
+ A.innerHTML=head()+`<h1>∑ Математика и физика ∫</h1><div class="menu"><a class="big" href="#/teacher">👩‍🏫 Для преподавателя</a>${D.students.map(s=>`<a class="big" href="#/s/${s.id}">🎓 Студент ${esc(s.name)}</a>`).join('')}</div>`}
 async function lesson(A,s,l){CS=s.id;await loadP(s.id);A.innerHTML=head('#/s/'+s.id)+`<h1>${esc(l.title)}</h1>`+(l.items.map((it,n)=>{const p=P[it.id]||{};
  return `<div class="card item" data-id="${it.id}"><div class="lamp ${p.done?'on':p.tries>=3?'off':''}"></div><div><div class="body">${it.html}</div>
  <div class="row sy">${SY.map(c=>`<button data-sy="${c}">${c}</button>`).join('')}</div>
