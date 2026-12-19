@@ -113,13 +113,18 @@ function teacher(A){
   <div class="ed" contenteditable="true">${it.html}</div><div class="prev"></div>
   <div class="row">Правильный ответ: <input class="ans" data-ans value="${esc(it.ans)}"><small>(несколько вариантов — через «;»)</small></div>
   <button data-act="delI">🗑 Удалить пример</button></div>`).join('')+`<button class="go" data-act="addI">＋ Добавить пример</button>`:''}
+ ${s?'<div class="card" id="res"><h2>Результаты: '+esc(s.name)+' <button data-act="refresh">🔄 Обновить</button></h2><div id="resb">Загрузка…</div></div>':''}
  <div class="grid2">${setBox('light')}${setBox('dark')}</div>
  <div class="card"><h2>Пароль и публикация</h2><div class="row"><input id="np" placeholder="Новый пароль"><button data-act="pass">Сменить пароль</button></div>
  <div class="row"><button data-act="logout">Выйти</button></div>
  <small>Изменения сохраняются на сервере автоматически.</small></div>`;
  A.querySelectorAll('[data-it]').forEach(c=>{const e=c.querySelector('.ed');prev(c);});
+ if(s)results(s);
 }
 function prev(c){const p=c.querySelector('.prev');p.innerHTML=c.querySelector('.ed').innerHTML;math(p)}
+async function results(s){const el=$('#resb');if(!el)return;await loadP(s.id);const all=s.lessons.flatMap(l=>l.items),ok=all.filter(i=>(P[i.id]||{}).done).length;
+ el.innerHTML=`<p><b>Решено верно: ${ok} из ${all.length}</b></p>`+s.lessons.map(l=>`<h3>${esc(l.title)}</h3>`+(l.items.length?l.items.map((it,n)=>{const p=P[it.id]||{};
+  return `<div style="margin:10px 0"><span class="lamp ${p.done?'on':p.tries>=3?'off':''}" style="display:inline-block;width:22px;height:22px;margin:0 8px 0 0;vertical-align:middle"></span><b>№${n+1}</b> — ${p.done?'верно':p.tries>=3?'не решил':p.tries?'ошибся':'не приступал'}, попыток: ${p.tries||0}/3${p.last?`, последний ответ: «${esc(p.last)}»`:''}${p.note?`<br><i>Заметка: ${esc(p.note)}</i>`:''}</div>`}).join(''):'<p>Нет примеров</p>')).join('')}
 let rng=null;document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&s.anchorNode&&(s.anchorNode.parentElement||{}).closest&&s.anchorNode.parentElement.closest('.ed'))rng=s.getRangeAt(0).cloneRange()});
 function restore(c){const e=c.querySelector('.ed');e.focus();if(rng&&e.contains(rng.commonAncestorContainer)){const s=getSelection();s.removeAllRanges();s.addRange(rng)}}
 const norm=s=>String(s).toLowerCase().replace(/\s+/g,'').replace(/,/g,'.').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3').replace(/π/g,'pi').replace(/[×·*]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/∞/g,'inf');
@@ -133,6 +138,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(b.dataset.cmd){const c=b.closest('[data-it]');restore(c);document.execCommand(b.dataset.cmd);return}
  const a=b.dataset.act,[s,l]=cur();
  const A={
+ refresh(){results(s)},
  theme(){setTheme(dark()?'light':'dark');route()},
  async login(){const p=$('#pw').value;if(await rpc('check_pass',{p})===true){PW=p;sessionStorage.pw=p;await unlock();route()}else $('#pe').textContent='Неверный пароль'},
  logout(){PW='';sessionStorage.pw='';location.reload()},
