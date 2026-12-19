@@ -1,77 +1,169 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Математика и Физика</title>
-    <style>
-        body { font-family: sans-serif; max-width: 600px; margin: 50px auto; text-align: center; }
-        .task { margin-bottom: 30px; padding: 20px; border: 2px solid #ddd; border-radius: 10px; transition: 0.3s; }
-        input { padding: 10px; font-size: 1.2rem; width: 100px; text-align: center; }
-        button { padding: 10px 20px; font-size: 1rem; cursor: pointer; margin-left: 10px; }
-        
-        /* Индикация */
-        .correct { background-color: #d4edda; border-color: #28a745; }
-        .wrong { background-color: #f8d7da; border-color: #dc3545; }
-        
-        .lamp { 
-            display: inline-block; width: 30px; height: 30px; 
-            border-radius: 50%; background: #ccc; margin-left: 15px; 
-            vertical-align: middle; box-shadow: inset 0 0 5px rgba(0,0,0,0.3);
-        }
-        .lamp.green { background: #28a745; box-shadow: 0 0 15px #28a745; }
-        .lamp.red { background: #dc3545; box-shadow: 0 0 15px #dc3545; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Математика с преподавателем</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{--ff:Georgia,serif;--fs:22px;--fg:#1d2b3a;--bg:#f3efe6;--card:#fffdf8;--ac:#1f6f8b;--ok:#2fb344;--bad:#d64545}
+[data-theme=dark]{--fg:#e8f1f5;--bg:#0f1a24;--card:#17283a;--ac:#6fd3ee}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--ff);font-size:var(--fs);line-height:1.5;min-height:100vh;transition:background .3s}
+#bg{position:fixed;inset:0;overflow:hidden;perspective:700px;z-index:0}
+.sym{position:absolute;font-size:56px;font-weight:700;color:var(--ac);opacity:.28;transition:transform .5s,opacity .3s;
+ text-shadow:1px 1px 0 var(--ac),2px 2px 0 var(--ac),3px 3px 0 rgba(0,0,0,.25),5px 6px 8px rgba(0,0,0,.3);user-select:none}
+.sym:hover{transform:rotateX(28deg) rotateY(-38deg) scale(1.15);opacity:.7}
+#app{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:20px;pointer-events:none}
+#app a,#app button,#app input,#app select,#app textarea,#app [contenteditable],#app .card,#app h1,#app h2{pointer-events:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}
+h1{font-size:2em;margin:.4em 0}h2{margin:.3em 0}
+.card{background:var(--card);border:3px solid var(--ac);border-radius:16px;padding:18px;margin:14px 0;box-shadow:6px 6px 0 var(--ac)}
+.menu{display:grid;gap:18px;margin-top:20px}
+a.big{display:block;text-decoration:none;color:var(--fg);font-size:1.5em;font-weight:700;background:var(--card);border:3px solid var(--ac);border-radius:18px;padding:28px;box-shadow:8px 8px 0 var(--ac);transition:transform .2s}
+a.big:hover{transform:translate(-3px,-3px) rotate(-.5deg)}
+button,select,input,textarea{font:inherit;font-size:.8em;color:var(--fg);background:var(--card);border:2px solid var(--ac);border-radius:10px;padding:8px 14px}
+button{cursor:pointer;font-weight:700}button:hover{background:var(--ac);color:var(--bg)}
+button.go{background:var(--ac);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.item{display:grid;grid-template-columns:44px 1fr;gap:14px}
+.lamp{width:34px;height:34px;border-radius:50%;background:#888;border:3px solid var(--fg);margin-top:6px}
+.lamp.on{background:var(--ok);box-shadow:0 0 18px 6px var(--ok)}.lamp.off{background:var(--bad)}
+.body img{max-width:100%}
+.thumb{font-size:2.4em;display:inline-block;animation:pop .9s ease-out}
+@keyframes pop{0%{transform:scale(0) rotate(-40deg)}60%{transform:scale(1.6) rotate(15deg)}100%{transform:scale(1) rotate(0)}}
+.ed{min-height:90px;border:2px dashed var(--ac);border-radius:10px;padding:10px;background:var(--card)}
+.ed img{max-width:100%}.prev{border-left:5px solid var(--ac);padding-left:12px;margin:8px 0}
+.sy button{padding:4px 10px;font-size:.9em}
+input.ans{width:min(100%,360px)}textarea{width:100%;min-height:70px}
+.msg{font-weight:700}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}.item{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
-    <h1>Решай задачи!</h1>
-    
-    <!-- Задача 1 -->
-    <div class="task" id="task1">
-        <p>Сколько будет 5 × 7?</p>
-        <input type="number" id="ans1">
-        <button onclick="check(1, 35)">Проверить</button>
-        <span class="lamp" id="lamp1"></span>
-    </div>
-
-    <!-- Задача 2 -->
-    <div class="task" id="task2">
-        <p>Формула скорости: S = ? (путь, t - время)</p>
-        <input type="text" id="ans2" placeholder="S/t или v">
-        <button onclick="checkText(2, ['v', 's/t', 'д/т'])">Проверить</button>
-        <span class="lamp" id="lamp2"></span>
-    </div>
-
+<div id="bg"></div>
+<div id="app"></div>
 <script>
-    // Проверка числовых ответов
-    function check(id, correctAnswer) {
-        const input = document.getElementById(`ans${id}`);
-        const task = document.getElementById(`task${id}`);
-        const lamp = document.getElementById(`lamp${id}`);
-        
-        if (parseFloat(input.value) === correctAnswer) {
-            task.className = 'task correct';
-            lamp.className = 'lamp green';
-        } else {
-            task.className = 'task wrong';
-            lamp.className = 'lamp red';
-        }
-    }
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,8);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FONTS=['Georgia','Arial','Verdana','Trebuchet MS','Times New Roman','Courier New','Comic Sans MS'];
+const SY=['√','²','³','π','±','×','÷','≤','≥','≠','^','/','∞','°'];
+const TEX=[['√','\\sqrt{}'],['∛','\\sqrt[3]{}'],['x²','^{2}'],['xⁿ','^{}'],['дробь','\\frac{}{}'],['π','\\pi'],['≤','\\leq'],['≥','\\geq'],['≠','\\neq'],['±','\\pm'],['×','\\cdot'],['∞','\\infty'],['°','^{\\circ}'],['α','\\alpha'],['sin','\\sin'],['cos','\\cos'],['tg','\\tan'],['log','\\log_{}'],['Σ','\\sum'],['∫','\\int'],['lim','\\lim_{x\\to }'],['{ система','\\begin{cases} & \\\\ & \\end{cases}']];
+const SB_URL='https://sxjatitqhioepavqbwrs.supabase.co',SB_KEY='sb_publishable_kUFk9kXu9st-LEQQYAF1GQ_aaVgvlDz';
+const H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
+const rpc=(f,a={})=>fetch(SB_URL+'/rest/v1/rpc/'+f,{method:'POST',headers:H,body:JSON.stringify(a)}).then(r=>r.json());
+let D,T={s:null,l:null},P={},CS,nt,sv,PW=sessionStorage.pw||'';
+async function loadP(id){try{const r=await (await fetch(SB_URL+'/rest/v1/progress?student=eq.'+encodeURIComponent(id),{headers:H})).json();P={};r.forEach(x=>P[x.item]=x)}catch{}}
+async function unlock(){const a=await rpc('get_answers',{p:PW});if(a&&typeof a==='object')D.students.forEach(s=>s.lessons.forEach(l=>l.items.forEach(i=>i.ans=a[i.id]||'')));else{PW='';sessionStorage.pw=''}}
+const saveD=()=>{clearTimeout(sv);sv=setTimeout(()=>{const d=JSON.parse(JSON.stringify(D)),an={};delete d.pass;d.students.forEach(s=>s.lessons.forEach(l=>l.items.forEach(i=>{an[i.id]=i.ans||'';delete i.ans})));rpc('save_data',{p:PW,d,a:an})},700)};
 
-    // Проверка текстовых ответов (регистронезависимо)
-    function checkText(id, variants) {
-        const val = document.getElementById(`ans${id}`).value.trim().toLowerCase();
-        const task = document.getElementById(`task${id}`);
-        const lamp = document.getElementById(`lamp${id}`);
-        
-        if (variants.includes(val)) {
-            task.className = 'task correct';
-            lamp.className = 'lamp green';
-        } else {
-            task.className = 'task wrong';
-            lamp.className = 'lamp red';
-        }
-    }
+const def=()=>({pass:'admin',settings:{light:{ff:'Georgia',fs:22,fg:'#1d2b3a',bg:'#f3efe6'},dark:{ff:'Georgia',fs:22,fg:'#e8f1f5',bg:'#0f1a24'}},
+ students:[{id:'kostya',name:'Костя',lessons:[{id:'l1',title:'Занятие 1',items:[{id:'i1',html:'Вычислите: $\\sqrt{49}+3^2$',ans:'16'}]},{id:'l2',title:'Занятие 2',items:[]}]},
+ {id:'vova',name:'Вова',lessons:[{id:'l1v',title:'Занятие 1',items:[]},{id:'l2v',title:'Занятие 2',items:[]}]}]});
+
+async function init(){
+ try{D=await rpc('get_data')}catch{}
+ if(!D||!D.students)D=def();if(PW)await unlock();
+ let th=localStorage.theme||'light';setTheme(th);
+ const g='+−×÷=√π²³∞≈≠∑∫%xyz∆θ∠'.split('');const bg=$('#bg');
+ for(let i=0;i<34;i++){const e=document.createElement('div');e.className='sym';e.textContent=['√x','x²','π','∑','∫','a²+b²','=','sin','∞','≠','7','3.14','Δ','θ','%','f(x)','∛','±','÷','e','12','√2','∠','log'][i%24];
+  e.style.left=Math.random()*94+'%';e.style.top=Math.random()*92+'%';e.style.fontSize=(32+Math.random()*60)+'px';bg.append(e)}
+ addEventListener('hashchange',route);route();
+}
+function setTheme(t){document.documentElement.dataset.theme=t;localStorage.theme=t;const s=D.settings[t],r=document.documentElement.style;
+ r.setProperty('--ff',`'${s.ff}',serif`);r.setProperty('--fs',s.fs+'px');r.setProperty('--fg',s.fg);r.setProperty('--bg',s.bg)}
+const dark=()=>document.documentElement.dataset.theme==='dark';
+function math(el){const go=()=>window.renderMathInElement?renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false}):setTimeout(go,200);go()}
+const head=(back)=>`<header><div>${back?`<a href="${back}" style="color:var(--ac);font-weight:700">← Назад</a>`:''}</div><button data-act="theme">${dark()?'☀️ Светлая':'🌙 Тёмная'}</button></header>`;
+const isT=()=>!!PW;
+function route(){const h=location.hash.slice(2).split('/'),A=$('#app');
+ if(h[0]==='teacher')return teacher(A);
+ const s=D.students.find(x=>x.id===h[1]);
+ if(h[0]==='s'&&s){if(h[2]==='l'){const l=s.lessons.find(x=>x.id===h[3]);if(l)return lesson(A,s,l)}
+  return A.innerHTML=head('#/')+`<h1>Студент ${esc(s.name)}</h1><div class="menu">${s.lessons.map(l=>`<a class="big" href="#/s/${s.id}/l/${l.id}">${esc(l.title)}</a>`).join('')||'<p>Занятий пока нет.</p>'}</div>`;}
+ A.innerHTML=head()+`<h1>∑ Математика ∫</h1><div class="menu"><a class="big" href="#/teacher">👩‍🏫 Для преподавателя</a>${D.students.map(s=>`<a class="big" href="#/s/${s.id}">🎓 Студент ${esc(s.name)}</a>`).join('')}</div>`}
+async function lesson(A,s,l){CS=s.id;await loadP(s.id);A.innerHTML=head('#/s/'+s.id)+`<h1>${esc(l.title)}</h1>`+(l.items.map((it,n)=>{const p=P[it.id]||{};
+ return `<div class="card item" data-id="${it.id}"><div class="lamp ${p.done?'on':p.tries>=3?'off':''}"></div><div><div class="body">${it.html}</div>
+ <div class="row sy">${SY.map(c=>`<button data-sy="${c}">${c}</button>`).join('')}</div>
+ <div class="row"><input class="ans" placeholder="Ваш ответ" value="${esc(p.last||'')}" ${p.done||p.tries>=3?'disabled':''}><button class="go" data-act="check" data-a="${it.id}" ${p.done||p.tries>=3?'disabled':''}>Готово</button>
+ <span class="msg">${p.done?'<span class="thumb">👍</span> Верно!':p.tries?`Попыток: ${p.tries}/3`+(p.tries>=3?' — закончились':''):'Попыток: 3'}</span></div>
+ <textarea placeholder="Заметка к заданию" data-note="${it.id}">${esc(p.note||'')}</textarea></div></div>`}).join('')||'<p>Заданий пока нет.</p>');
+ math(A)}
+function teacher(A){
+ if(!isT()){return A.innerHTML=head('#/')+`<h1>Вход для преподавателя</h1><div class="card row"><input id="pw" type="password" placeholder="Пароль"><button class="go" data-act="login">Войти</button><span id="pe" class="msg"></span></div>`}
+ const s=D.students.find(x=>x.id===T.s),l=s&&s.lessons.find(x=>x.id===T.l),st=D.settings;
+ const setBox=th=>`<div class="card"><h2>Оформление: ${th==='light'?'светлая':'тёмная'} тема</h2><div class="row">
+  <select data-set="${th}.ff">${FONTS.map(f=>`<option ${st[th].ff===f?'selected':''}>${f}</option>`).join('')}</select>
+  Размер <input type="number" min="14" max="48" style="width:80px" data-set="${th}.fs" value="${st[th].fs}">
+  Текст <input type="color" data-set="${th}.fg" value="${st[th].fg}"> Фон <input type="color" data-set="${th}.bg" value="${st[th].bg}"></div></div>`;
+ A.innerHTML=head('#/')+`<h1>Кабинет преподавателя</h1>
+ <div class="card"><h2>Студенты</h2><div class="row">${D.students.map(x=>`<button data-act="pick" data-a="${x.id}" ${x.id===T.s?'class="go"':''}>${esc(x.name)}</button>`).join('')}<button data-act="addS">＋ Новый студент</button></div>
+ ${s?`<div class="row"><button data-act="renS">✏️ Переименовать «${esc(s.name)}»</button><button data-act="delS">🗑 Удалить</button></div>
+ <h2>Занятия</h2><div class="row">${s.lessons.map(x=>`<button data-act="pickL" data-a="${x.id}" ${x.id===T.l?'class="go"':''}>${esc(x.title)}</button>`).join('')}<button data-act="addL">＋ Занятие</button></div>
+ ${l?`<div class="row"><button data-act="renL">✏️ Переименовать</button><button data-act="delL">🗑 Удалить занятие</button></div>`:''}`:''}</div>
+ ${l?`<h2>${esc(l.title)}: примеры</h2>`+l.items.map((it,n)=>`<div class="card" data-it="${it.id}"><b>Пример ${n+1}</b>
+  <div class="row" data-tb><select data-cmd="fontName">${FONTS.map(f=>`<option>${f}</option>`).join('')}</select>
+  <select data-cmd="fontSize"><option value="3">Обычный</option><option value="4">Крупный</option><option value="5">Очень крупный</option><option value="7">Огромный</option><option value="2">Мелкий</option></select>
+  <input type="color" data-cmd="foreColor" value="#000000"><button data-cmd="bold">Ж</button><button data-act="img">🖼 Картинка</button><input type="file" accept="image/*" hidden></div>
+  <div class="row sy">${TEX.map(([a,b])=>`<button data-tex="${esc(b)}">${esc(a)}</button>`).join('')}</div>
+  <small>Формулы пишутся между $ $, например $\\sqrt{x}+2^{3}$</small>
+  <div class="ed" contenteditable="true">${it.html}</div><div class="prev"></div>
+  <div class="row">Правильный ответ: <input class="ans" data-ans value="${esc(it.ans)}"><small>(несколько вариантов — через «;»)</small></div>
+  <button data-act="delI">🗑 Удалить пример</button></div>`).join('')+`<button class="go" data-act="addI">＋ Добавить пример</button>`:''}
+ <div class="grid2">${setBox('light')}${setBox('dark')}</div>
+ <div class="card"><h2>Пароль и публикация</h2><div class="row"><input id="np" placeholder="Новый пароль"><button data-act="pass">Сменить пароль</button></div>
+ <div class="row"><button data-act="logout">Выйти</button></div>
+ <small>Изменения сохраняются на сервере автоматически.</small></div>`;
+ A.querySelectorAll('[data-it]').forEach(c=>{const e=c.querySelector('.ed');prev(c);});
+}
+function prev(c){const p=c.querySelector('.prev');p.innerHTML=c.querySelector('.ed').innerHTML;math(p)}
+let rng=null;document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&s.anchorNode&&(s.anchorNode.parentElement||{}).closest&&s.anchorNode.parentElement.closest('.ed'))rng=s.getRangeAt(0).cloneRange()});
+function restore(c){const e=c.querySelector('.ed');e.focus();if(rng&&e.contains(rng.commonAncestorContainer)){const s=getSelection();s.removeAllRanges();s.addRange(rng)}}
+const norm=s=>String(s).toLowerCase().replace(/\s+/g,'').replace(/,/g,'.').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3').replace(/π/g,'pi').replace(/[×·*]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/∞/g,'inf');
+const cur=()=>{const s=D.students.find(x=>x.id===T.s);return[s,s&&s.lessons.find(x=>x.id===T.l)]};
+const app=$('#app');
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.sy){const i=b.closest('.item').querySelector('input.ans');if(!i.disabled){i.value+=b.dataset.sy;i.focus()}return}
+ if(b.dataset.tex){const c=b.closest('[data-it]');restore(c);const t=b.dataset.tex,pos=t.indexOf('{}');document.execCommand('insertText',false,'$'+t+'$');
+  if(pos>-1){const s=getSelection();for(let k=0;k<t.length-pos-1+1&&k<(t.length-pos-1)+1;k++)s.modify('move','backward','character')}
+  c.querySelector('.ed').dispatchEvent(new Event('input'));return}
+ if(b.dataset.cmd){const c=b.closest('[data-it]');restore(c);document.execCommand(b.dataset.cmd);return}
+ const a=b.dataset.act,[s,l]=cur();
+ const A={
+ theme(){setTheme(dark()?'light':'dark');route()},
+ async login(){const p=$('#pw').value;if(await rpc('check_pass',{p})===true){PW=p;sessionStorage.pw=p;await unlock();route()}else $('#pe').textContent='Неверный пароль'},
+ logout(){PW='';sessionStorage.pw='';location.reload()},
+ pick(){T={s:b.dataset.a,l:null};route()},pickL(){T.l=b.dataset.a;route()},
+ addS(){const n=prompt('Имя студента:');if(n){const x={id:uid(),name:n,lessons:[]};D.students.push(x);T={s:x.id,l:null};saveD();route()}},
+ renS(){const n=prompt('Новое имя:',s.name);if(n){s.name=n;saveD();route()}},
+ delS(){if(confirm('Удалить студента и все его занятия?')){D.students=D.students.filter(x=>x!==s);T={s:null,l:null};saveD();route()}},
+ addL(){const n=prompt('Название занятия:','Занятие '+(s.lessons.length+1));if(n){const x={id:uid(),title:n,items:[]};s.lessons.push(x);T.l=x.id;saveD();route()}},
+ renL(){const n=prompt('Новое название:',l.title);if(n){l.title=n;saveD();route()}},
+ delL(){if(confirm('Удалить занятие?')){s.lessons=s.lessons.filter(x=>x!==l);T.l=null;saveD();route()}},
+ addI(){l.items.push({id:uid(),html:'Пример: ',ans:''});saveD();route()},
+ delI(){const id=b.closest('[data-it]').dataset.it;if(confirm('Удалить пример?')){l.items=l.items.filter(x=>x.id!==id);saveD();route()}},
+ img(){const f=b.parentElement.querySelector('input[type=file]');f.onchange=()=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,800/im.width),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+   const c=b.closest('[data-it]');restore(c);document.execCommand('insertImage',false,cv.toDataURL('image/jpeg',.8));c.querySelector('.ed').dispatchEvent(new Event('input'))};im.src=r.result};r.readAsDataURL(f.files[0])};f.click()},
+ async pass(){const v=$('#np').value;if(v&&await rpc('set_pass',{p:PW,n:v})===true){PW=v;sessionStorage.pw=v;alert('Пароль изменён')}else alert('Пароль не изменён (минимум 4 символа)')},
+ 
+ async check(){const id=b.dataset.a,c=b.closest('.item'),v=c.querySelector('input.ans').value;if(!v.trim())return;b.disabled=true;const r=await rpc('check_answer',{stu:CS,itm:id,v}),p=P[id]=Object.assign(P[id]||{},{tries:r.tries,done:r.done,last:v});b.disabled=false;
+  c.querySelector('.lamp').className='lamp '+(p.done?'on':p.tries>=3?'off':'');
+  c.querySelector('.msg').innerHTML=p.done?'<span class="thumb">👍</span> Верно!':p.tries>=3?'Неверно. Попытки закончились':`Неверно. Попыток: ${p.tries}/3`;
+  if(p.done||p.tries>=3){c.querySelector('input.ans').disabled=true;b.disabled=true}}};
+ if(A[a])A[a]()});
+app.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.note){const id=t.dataset.note;(P[id]=P[id]||{tries:0}).note=t.value;clearTimeout(nt);nt=setTimeout(()=>rpc('save_note',{stu:CS,itm:id,txt:t.value}),600);return}
+ const c=t.closest('[data-it]');if(!c)return;const [s,l]=cur(),it=l.items.find(x=>x.id===c.dataset.it);
+ if(t.dataset.ans!==undefined)it.ans=t.value;else if(t.classList.contains('ed')){it.html=t.innerHTML;clearTimeout(prev.t);prev.t=setTimeout(()=>prev(c),300)}
+ saveD()});
+app.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.set){const[th,k]=t.dataset.set.split('.');D.settings[th][k]=k==='fs'?+t.value:t.value;saveD();setTheme(document.documentElement.dataset.theme)}
+ if(t.dataset.cmd&&t.tagName==='INPUT'||t.tagName==='SELECT'&&t.dataset.cmd){const c=t.closest('[data-it]');restore(c);document.execCommand(t.dataset.cmd,false,t.value);c.querySelector('.ed').dispatchEvent(new Event('input'))}});
+$('#app').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pw')document.querySelector('[data-act=login]').click()});
+init();
 </script>
 </body>
 </html>
